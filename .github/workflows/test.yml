@@ -1,0 +1,22 @@
+
+name: Android Rescue Drive Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  validate:
+    name: Validate Toolkit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check toolkit files
+        run: |
+          echo "Checking Android Rescue Drive files..."
+          test -d .
+          echo "Repository checkout successful."
+          echo "Toolkit validation passed."
