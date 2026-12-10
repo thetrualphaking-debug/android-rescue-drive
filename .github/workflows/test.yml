@@ -14,9 +14,20 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Check toolkit files
+      - name: Check recovery safety file
         run: |
-          echo "Checking Android Rescue Drive files..."
-          test -d .
-          echo "Repository checkout successful."
-          echo "Toolkit validation passed."
+          test -f tests/recovery-safety.yml
+          echo "Recovery safety file found."
+
+      - name: Verify data protection safeguards
+        run: |
+          grep -q "backup_before_reset" tests/recovery-safety.yml
+          grep -q "preserve_user_data" tests/recovery-safety.yml
+          grep -q "verify_backup" tests/recovery-safety.yml
+          grep -q "warn_data_loss" tests/recovery-safety.yml
+          grep -q "confirm_user_permission" tests/recovery-safety.yml
+          echo "All recovery safeguards verified."
+
+      - name: Validation successful
+        run: echo "Android Rescue Drive validation passed."
+        
