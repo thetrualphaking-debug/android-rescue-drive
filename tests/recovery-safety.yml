@@ -1,1 +1,31 @@
 
+name: Recovery Safety Checks
+
+on:
+workflow_dispatch:
+push:
+paths:
+- 'docs/**'
+- '.github/workflows/recovery-safety.yml'
+
+jobs:
+safety-validation:
+name: Validate Recovery Safety
+runs-on: ubuntu-latest
+
+steps:
+  - name: Checkout repository
+    uses: actions/checkout@v4
+
+  - name: Verify data preservation policy
+    run: |
+      test -f docs/RECOVERY-DECISION-TREE.md
+      grep -qi "DATA PRESERVATION COMES FIRST" docs/RECOVERY-DECISION-TREE.md
+      grep -qi "factory reset" docs/RECOVERY-DECISION-TREE.md
+      echo "Data preservation policy verified."
+
+  - name: Verify destructive action safeguards
+    run: |
+      grep -qi "explicit user authorization" docs/RECOVERY-DECISION-TREE.md
+      grep -qi "backup" docs/RECOVERY-DECISION-TREE.md
+      echo "Destructive action safeguards verified."
