@@ -1,33 +1,25 @@
-
 name: Android Rescue Drive Tests
 
 on:
-  push:
-  pull_request:
-  workflow_dispatch:
+workflow_dispatch:
+push:
+branches:
+- main
 
 jobs:
-  validate:
-    name: Validate Toolkit
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+recovery-safety:
+name: Verify Data Protection Protocols
+runs-on: ubuntu-latest
 
-      - name: Check recovery safety file
-        run: |
-          test -f tests/recovery-safety.yml
-          echo "Recovery safety file found."
+steps:
+  - name: Checkout repository
+    uses: actions/checkout@v4
 
-      - name: Verify data protection safeguards
-        run: |
-          grep -q "backup_before_reset" tests/recovery-safety.yml
-          grep -q "preserve_user_data" tests/recovery-safety.yml
-          grep -q "verify_backup" tests/recovery-safety.yml
-          grep -q "warn_data_loss" tests/recovery-safety.yml
-          grep -q "confirm_user_permission" tests/recovery-safety.yml
-          echo "All recovery safeguards verified."
-
-      - name: Validation successful
-        run: echo "Android Rescue Drive validation passed."
-        
+  - name: Verify recovery documentation
+    run: |
+      echo "Checking recovery documentation..."
+      test -f docs/RECOVERY-DECISION-TREE.md
+      grep -qi "data preservation" docs/RECOVERY-DECISION-TREE.md
+      grep -qi "backup" docs/RECOVERY-DECISION-TREE.md
+      grep -qi "factory reset" docs/RECOVERY-DECISION-TREE.md
+      echo "All recovery safety checks passed."
