@@ -1,1 +1,42 @@
+name: Android Rescue Drive Tests
 
+on:
+workflow_dispatch:
+push:
+branches:
+- main
+
+jobs:
+recovery-safety:
+name: Verify Data Protection Protocols
+runs-on: ubuntu-latest
+
+steps:
+  - name: Checkout repository
+    uses: actions/checkout@v4
+
+  - name: Verify recovery documentation
+    run: |
+      set -e
+      test -f docs/RECOVERY-DECISION-TREE.md
+      test -f docs/DEVICE-DIAGNOSTICS.md
+      test -f docs/RECOVERY-ASSESSMENT.md
+      test -f docs/DATA-PROTECTION-CENTER.md
+      test -f docs/RECOVERY-GUIDANCE.md
+      test -f docs/EMERGENCY-RECOVERY-MODE.md
+
+  - name: Verify data protection safeguards
+    run: |
+      set -e
+      FILE="tests/recovery-safety.yml"
+      test -f "$FILE"
+      grep -qx 'backup_before_reset: true' "$FILE"
+      grep -qx 'require_user_authorization: true' "$FILE"
+      grep -qx 'warn_before_data_erasure: true' "$FILE"
+      grep -qx 'verify_backup_before_reset: true' "$FILE"
+      grep -qx 'prioritize_non_destructive_recovery: true' "$FILE"
+      grep -qx 'preserve_user_data: true' "$FILE"
+      grep -qx 'require_backup_verification: true' "$FILE"
+      grep -qx 'allow_unauthorized_lock_bypass: false' "$FILE"
+      grep -qx 'allow_unapproved_factory_reset: false' "$FILE"
+      echo "All data protection safeguards verified."
